@@ -76,7 +76,7 @@ class Connect4:
 
     def initialize_game_data(self, setup_data: SetupDataModel) -> GameDataModel:
         game_data = GameDataModel(
-            **setup_data.dict(),
+            **setup_data.model_dump(),
             gameboard=self._initialize_gameboard(),
             moves=[],
             turn=0,

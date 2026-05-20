@@ -48,5 +48,4 @@ class GameDataModel(SetupDataModel, GameResponseModel):
     gameboard: List[List[List[int]]]
     moves: List[Any]
 
-    class Config:
-        arbitrary_types_allowed = True
+    model_config = {"arbitrary_types_allowed": True}
