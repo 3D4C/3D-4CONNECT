@@ -1,7 +1,9 @@
+import asyncio
 import logging
+import time
 from typing import Dict
-import json
-from fastapi import FastAPI
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 
@@ -11,12 +13,12 @@ from src.entities import (
     GameEventModel,
     GameDataModel,
 )
+from src.agency import Agency
 from src.gamelogic import Connect4
-from src.helper import extract_game_response, flatten_gameboard, nest_gameboard
+from src.helper import extract_game_response
 
 load_dotenv()
 
-# Webserver
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
@@ -26,68 +28,95 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# In-memory dictionary to store game data
-# This will act as our "local database"
+# In-memory game session storage
 game_sessions: Dict[str, GameDataModel] = {}
+# Per-session agents (persisted across moves)
+session_agents: Dict[str, list] = {}
+# Per-session locks to prevent concurrent moves
+session_locks: Dict[str, asyncio.Lock] = {}
+# Track last activity for session cleanup
+session_last_active: Dict[str, float] = {}
 
-# Logging
+# Session TTL: 1 hour
+SESSION_TTL_SECONDS = 3600
+
 log_format = "\n%(asctime)s - %(filename)s - %(levelname)s: %(message)s\n"
 logging.basicConfig(level=logging.INFO, format=log_format, datefmt="%H:%M:%S")
 logger = logging.getLogger("global_logger")
 
 
-def check_game_exists_local(session_id: str) -> bool:
-    """Checks if a game session exists in the local dictionary."""
-    return session_id in game_sessions
+def cleanup_expired_sessions():
+    """Remove sessions older than TTL."""
+    now = time.time()
+    expired = [
+        sid for sid, last in session_last_active.items()
+        if now - last > SESSION_TTL_SECONDS
+    ]
+    for sid in expired:
+        game_sessions.pop(sid, None)
+        session_agents.pop(sid, None)
+        session_locks.pop(sid, None)
+        session_last_active.pop(sid, None)
+    if expired:
+        logger.info(f"Cleaned up {len(expired)} expired session(s)")
 
 
-def update_game_local(game_data: GameDataModel):
-    """Updates game data in the local dictionary."""
-    session_id = game_data.sessionId
-    game_sessions[session_id] = game_data
-
-
-def load_game_local(session_id: str) -> GameDataModel:
-    """Loads game data from the local dictionary."""
-    if session_id not in game_sessions:
-        raise Exception(f"Game with session ID '{session_id}' does not exist.")
-    return game_sessions[session_id]
+def get_session_lock(session_id: str) -> asyncio.Lock:
+    if session_id not in session_locks:
+        session_locks[session_id] = asyncio.Lock()
+    return session_locks[session_id]
 
 
 @app.post("/setupGame/")
 async def setup_game(setup_data_dict: Dict) -> GameResponseModel:
-    print(f"Setting up game")
-    print(setup_data_dict)
+    cleanup_expired_sessions()
 
     setup_data = SetupDataModel(**setup_data_dict)
     connect4 = Connect4()
 
     game_data = connect4.initialize_game_data(setup_data)
-    update_game_local(game_data)  # Use local update function
+    session_id = game_data.sessionId
 
-    game_response = extract_game_response(game_data)
-    return game_response
+    # Create agents once per session and persist them
+    agency = Agency()
+    agents = agency.select(
+        actor_ids=game_data.actorIds,
+        actor_scores=game_data.actorScores,
+    )
+
+    game_sessions[session_id] = game_data
+    session_agents[session_id] = agents
+    session_locks[session_id] = asyncio.Lock()
+    session_last_active[session_id] = time.time()
+
+    logger.info(f"Game session created: {session_id}")
+    return extract_game_response(game_data)
 
 
 @app.post("/makeMove/")
 async def make_move(game_event_dict: Dict) -> GameResponseModel:
-    print(f"Making move")
-    print(game_event_dict)
-
     game_event = GameEventModel(**game_event_dict)
-    connect4 = Connect4()
-
     session_id = game_event.sessionId
 
-    if not check_game_exists_local(session_id):  # Use local check function
-        raise Exception("Game does not exist")
+    if session_id not in game_sessions:
+        raise HTTPException(status_code=404, detail="Game session does not exist")
 
-    game_data = load_game_local(session_id)  # Use local load function
+    # Validate coordinates bounds
+    if game_event.coordinates is not None:
+        if len(game_event.coordinates) != 2:
+            raise HTTPException(status_code=400, detail="Coordinates must be [x, y]")
+        x, y = game_event.coordinates
+        if not (0 <= x <= 3 and 0 <= y <= 3):
+            raise HTTPException(status_code=400, detail="Coordinates out of bounds (0-3)")
 
-    new_game_data = connect4.make_move(game_event, game_data)
+    lock = get_session_lock(session_id)
 
-    update_game_local(new_game_data)  # Use local update function
+    async with lock:
+        game_data = game_sessions[session_id]
+        agents = session_agents.get(session_id)
+        connect4 = Connect4()
+        new_game_data = connect4.make_move(game_event, game_data, agents=agents)
+        game_sessions[session_id] = new_game_data
+        session_last_active[session_id] = time.time()
 
-    game_response = extract_game_response(new_game_data)
-
-    return game_response
+    return extract_game_response(new_game_data)

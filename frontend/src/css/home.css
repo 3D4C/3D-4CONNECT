@@ -1,35 +1,276 @@
-.title-text{
-    color: rgba(255, 255, 255, 0);
-    font: 700 4em/1 "Oswald", sans-serif;
-    letter-spacing: 0;
-    padding: 0.25em 0 0.325em;
-    display: block;
-    margin: 0 auto;
-    background: url("../ressources/various/title_bg_slider.png") repeat-y;
-    -webkit-background-clip: text;
-    background-clip: text;
-    /* Animate Background Image */
-    webkit-text-fill-color: transparent;
-    -webkit-animation: title-text-animation 80s linear infinite;
-    /* Activate hardware acceleration for smoother animations */
-    -webkit-transform: translate3d(0, 0, 0);
-    -webkit-backface-visibility: hidden;
-  
-  }
-  
-  /* Animate Background Image */
-  @keyframes title-text-animation {
-    0% {
-      background-position: 0% 50%;
-    }
-    100% {
-      background-position: 100% 50%;
-    }
-  }
+/* ═══════════════════════════════════════════════════════════════════
+   LANDING PAGE — MISBHV style
+   ═══════════════════════════════════════════════════════════════════ */
 
-  .horizontal-line {
-    height: 1px;
-    background-color: white;
-    margin-top: 2em;
-    margin-bottom: 2em;
-  }
+/* ─── Container ──────────────────────────────────────────────────── */
+.landing-page {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  cursor: pointer;
+}
+
+/* ─── Background video ───────────────────────────────────────────── */
+.landing-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  pointer-events: none;
+}
+
+/* ─── Vignette ───────────────────────────────────────────────────── */
+.landing-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 25%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ─── UI layer ───────────────────────────────────────────────────── */
+.landing-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ─── Corners ────────────────────────────────────────────────────── */
+.landing-corner {
+  position: absolute;
+  pointer-events: all;
+  padding: 2rem 2.4rem;
+}
+
+.landing-corner--tl { top: 0; left: 0; cursor: pointer; }
+.landing-corner--tr { top: 0; right: 0; text-align: right; cursor: default; }
+.landing-corner--bl {
+  bottom: 0; left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  cursor: default;
+}
+
+/* ─── Logo ───────────────────────────────────────────────────────── */
+.landing-logo {
+  display: block;
+  width: 4rem;
+  height: auto;
+  margin-bottom: 0.75rem;
+  opacity: 0.9;
+  filter: drop-shadow(0 2px 10px rgba(0,0,0,0.6));
+}
+
+/* ─── Title ──────────────────────────────────────────────────────── */
+.landing-title {
+  margin: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.95);
+  text-shadow: 0 2px 14px rgba(0,0,0,0.55);
+  line-height: 1.2;
+}
+
+.landing-subtitle {
+  margin: 0.25rem 0 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+}
+
+/* ─── How to play ────────────────────────────────────────────────── */
+.landing-howto-heading {
+  margin: 0 0 0.75rem;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+}
+
+.landing-howto-step {
+  margin: 0 0 0.45rem;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.65;
+}
+
+.landing-howto-step:last-child { margin-bottom: 0; }
+
+/* ─── Centre Play block ──────────────────────────────────────────── */
+.landing-play-wrap {
+  position: absolute;
+  bottom: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+/* ─── Play button ────────────────────────────────────────────────── */
+.landing-play {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.75);
+  text-shadow: 0 2px 16px rgba(0,0,0,0.4);
+  transition: color 0.3s, letter-spacing 0.4s, text-shadow 0.3s;
+  line-height: 1;
+}
+
+.landing-play:hover,
+.landing-play-wrap:hover .landing-play {
+  color: #ffffff;
+  letter-spacing: 0.5em;
+  text-shadow: 0 0 50px rgba(255,255,255,0.3), 0 2px 16px rgba(0,0,0,0.4);
+}
+
+/* ─── "Hover to change difficulty" hint ──────────────────────────── */
+.landing-play-hint {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.22);
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.landing-play-wrap:hover .landing-play-hint {
+  opacity: 0; /* hide hint once hovering — strength picker is visible */
+}
+
+/* ─── Strength picker (revealed on hover) ────────────────────────── */
+.landing-strength {
+  display: flex;
+  gap: 1.2rem;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+}
+
+.landing-strength--visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: all;
+}
+
+.landing-strength-opt {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  cursor: pointer;
+  transition: color 0.2s;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.landing-strength-opt:hover {
+  color: rgba(255,255,255,0.7);
+}
+
+.landing-strength-opt--active {
+  color: rgba(255,255,255,0.9);
+  border-bottom: 1px solid rgba(255,255,255,0.5);
+}
+
+/* ─── GitHub icon ────────────────────────────────────────────────── */
+.landing-github {
+  display: flex;
+  align-items: center;
+  color: rgba(255,255,255,0.28);
+  transition: color 0.2s;
+  pointer-events: all;
+}
+
+.landing-github:hover { color: rgba(255,255,255,0.65); }
+
+.landing-github-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* ─── Rotating names ticker ──────────────────────────────────────── */
+.landing-names-ticker {
+  position: relative;
+  height: 1.2rem;   /* tall enough so ascenders don't clip */
+  width: 8rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.landing-name {
+  position: absolute;
+  inset: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.28);
+  line-height: 1.2rem;
+  white-space: nowrap;
+  opacity: 0;
+  animation: nameTick 8s ease-in-out infinite;
+}
+
+.landing-name:nth-child(1) { animation-delay: 0s; }
+.landing-name:nth-child(2) { animation-delay: 2s; }
+.landing-name:nth-child(3) { animation-delay: 4s; }
+.landing-name:nth-child(4) { animation-delay: 6s; }
+
+/* Each name owns 2s of the 8s cycle (25%).
+   Enters from below, holds, exits upward, stays invisible for remaining 75% */
+@keyframes nameTick {
+  0%    { opacity: 0; transform: translateY(100%); }
+  6%    { opacity: 1; transform: translateY(0); }
+  19%   { opacity: 1; transform: translateY(0); }
+  25%   { opacity: 0; transform: translateY(-100%); }
+  100%  { opacity: 0; transform: translateY(100%); }
+}
+
+/* ─── Mobile ─────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .landing-corner { padding: 1.4rem 1.6rem; }
+  .landing-logo   { width: 2.8rem; }
+  .landing-title  { font-size: 1.1rem; }
+  .landing-play   { font-size: 1.5rem; }
+}

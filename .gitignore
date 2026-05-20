@@ -1,0 +1,5 @@
+
+# Large gif assets — serve locally or via CDN
+frontend/public/assets/*.gif
+frontend/public/assets/*.mp4
+frontend/public/assets/*.webm

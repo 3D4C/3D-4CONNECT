@@ -1,80 +1,117 @@
-import { React, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import logo from "../ressources/logos/preliminary_logo_white.png";
 
-import infoIcon from "../ressources/icons/info_icon.png";
+const GITHUB_URL = "https://github.com/3D4C/3D-4CONNECT";
 
+const CREATORS = ["Eric", "David", "Lasse", "Benedikt"];
 
-function Home() {
-  let navigate = useNavigate();
+const STRENGTHS = [
+  { label: "Easy",       value: 10 },
+  { label: "Advanced",   value: 50 },
+  { label: "Impossible", value: 100 },
+];
 
-  const [showInfo, setShowInfo] = useState(false);
+export default function Home() {
+  const navigate = useNavigate();
+  const [hoveringPlay, setHoveringPlay] = useState(false);
+  const [strength, setStrength] = useState(10); // default easy
+
+  const goPlay = () =>
+    navigate("/singleplayerGame", {
+      state: { firstTurn: 0, strength, agent: "mcts" },
+    });
 
   return (
-    <div className="expander d-flex justify-content-center align-items-center">
-      <div className="centered-box">
-        <div className="row text-center">
-          <h1 className="title-text">Connect 4 | 3D Edition</h1>
+    <div className="landing-page" onClick={goPlay}>
+      {/* Full-bleed background gif */}
+      <img
+        className="landing-bg"
+        src={`${process.env.PUBLIC_URL}/assets/area.gif`}
+        alt=""
+      />
+
+      {/* Vignette */}
+      <div className="landing-vignette" />
+
+      {/* UI layer — stopPropagation so clicks inside don't trigger goPlay */}
+      <div className="landing-ui" onClick={(e) => e.stopPropagation()}>
+
+        {/* TOP-LEFT: Logo + title */}
+        <div className="landing-corner landing-corner--tl" onClick={goPlay}>
+          <img className="landing-logo" src={logo} alt="" />
+          <p className="landing-title">Connect 4</p>
+          <p className="landing-subtitle">3D Edition</p>
         </div>
 
-        <div className="row text-center">
-          <div className="horizontal-line"></div>
+        {/* TOP-RIGHT: How to play */}
+        <div className="landing-corner landing-corner--tr">
+          <p className="landing-howto-heading">How to play</p>
+          <p className="landing-howto-step">Click a pole to drop your marble</p>
+          <p className="landing-howto-step">Marbles stack from the bottom up</p>
+          <p className="landing-howto-step">Connect 4 in any direction to win</p>
         </div>
 
-        <div className="row text-center">
-          This Web-App displays an innovative board game which adds a new dimension to the classic parlor game Connect
-          4, allowing 64 pieces to be placed on the board instead of 16. This results in numerous new combination
-          possibilities, which greatly increases the strategic depth of the game. As in the original 2D version, the
-          first player to place 4 tokens in a row wins.
-        </div>
+        {/* CENTRE-BOTTOM: Play + strength picker on hover */}
+        <div
+          className="landing-play-wrap"
+          onMouseEnter={() => setHoveringPlay(true)}
+          onMouseLeave={() => setHoveringPlay(false)}
+          onClick={goPlay}
+        >
+          <button className="landing-play" onClick={goPlay}>
+            Play
+          </button>
 
-        <div className="row text-center">
-          <div className="horizontal-line"></div>
-        </div>
+          <span className="landing-play-hint">Hover to change difficulty</span>
 
-        <div className="row text-center">
-          <div className="col-md-12 text-center">
-            <button
-              className="btn mb-3"
-              onClick={() => {
-                navigate("/singleplayer");
-              }}
-            >
-              Singleplayer
-            </button>
+          <div className={`landing-strength ${hoveringPlay ? "landing-strength--visible" : ""}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {STRENGTHS.map((s) => (
+              <span
+                key={s.value}
+                className={`landing-strength-opt ${strength === s.value ? "landing-strength-opt--active" : ""}`}
+                onClick={(e) => { e.stopPropagation(); setStrength(s.value); }}
+              >
+                {s.label}
+              </span>
+            ))}
           </div>
-          {/* <div className="col-md-6 text-center">
-            <button
-              className="btn theme-background mb-3"
-              onClick={() => {
-                props.firebase.userData ? navigate("/multiplayer") : setShowInfo(true);
-              }}
-            >
-              Multiplayer
-            </button>
-          </div> */}
         </div>
-        {showInfo && (
-          <div className="info-box d-flex align-items-center">
-            <div className="col-2 d-flex justify-content-start">
-              <img className="info-icon" src={infoIcon} alt="info icon" />
-            </div>
-            <div className="col-8 text-center">
-              <div>You need to be logged in, in order to play online</div>
-            </div>
-            <div className="col-2 d-flex justify-content-end">
-              <button
-                type="button"
-                className="btn-close"
-                onClick={() => {
-                  setShowInfo(false);
-                }}
-              ></button>
-            </div>
+
+        {/* BOTTOM-LEFT: GitHub + rotating names */}
+        <div className="landing-corner landing-corner--bl landing-credits">
+          <a
+            className="landing-github"
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            aria-label="GitHub"
+          >
+            <svg className="landing-github-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577
+                0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755
+                -1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236
+                1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466
+                -1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176
+                0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405
+                2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23
+                1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22
+                0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295
+                24 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+          </a>
+
+          <div className="landing-names-ticker">
+            {CREATORS.map((name) => (
+              <span key={name} className="landing-name">{name}</span>
+            ))}
           </div>
-        )}
+        </div>
+
       </div>
     </div>
   );
 }
-
-export default Home;
