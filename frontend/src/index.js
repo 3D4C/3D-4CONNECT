@@ -11,7 +11,6 @@ import "./css/index.css";
 import "./css/header.css";
 import "./css/footer.css";
 import "./css/singleplayer.css";
-import "./css/bootloader.css";
 import "./css/game.css";
 import "./css/home.css";
 
