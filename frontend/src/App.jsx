@@ -2,7 +2,6 @@ import React, { useEffect } from "react";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 
 import Home from "./pages/Home";
-import Singleplayer from "./pages/Singleplayer";
 import SingleplayerGame from "./pages/SingleplayerGame";
 import Errors from "./pages/Errors";
 
@@ -21,7 +20,7 @@ const App = () => {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/home" element={<Navigate to="/" replace />} />
-          <Route path="/singleplayer" element={<><HeaderNav /><Singleplayer /><FooterNav /></>} />
+          <Route path="/singleplayer" element={<Navigate to="/" replace />} />
           <Route path="/singleplayerGame" element={<SingleplayerGame />} />
           <Route path="*" element={<><HeaderNav /><Errors /><FooterNav /></>} />
         </Routes>

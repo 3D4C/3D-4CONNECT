@@ -17,15 +17,17 @@ export default function GameOverlay(props) {
   };
 
   useEffect(() => {
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       const overlayP0 = document.getElementById("p0-box");
       const overlayP1 = document.getElementById("p1-box");
+      if (!overlayP0 || !overlayP1) return;
 
       setClippingBoxSize(overlayP0, "p0");
       setClippingBoxSize(overlayP1, "p1");
 
       document.getElementById(`p0-box`).classList.add(`p0-turn`);
     }, 3000);
+    return () => clearTimeout(timer);
   }, []);
 
   const gameRunning = props.gameResponse?.gameRunning ?? true;
