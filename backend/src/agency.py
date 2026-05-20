@@ -1,41 +1,31 @@
 import math
 import random
 
-from pathlib import Path
 from copy import deepcopy
-from typing import List, Union
+from typing import List, Optional
 from abc import ABC, abstractmethod
 from src.winchecker import WinChecker
-
-from src.helper import *
 from src.entities import MoveDataclass
-
-ROOT = Path(__file__).parent.parent
 
 
 class AgentInterface(ABC):
     name = "default"
 
     @abstractmethod
-    def __init__(self, strength):
+    def __init__(self, strength: float):
         pass
 
     @abstractmethod
-    def predict_move(
-        self,
-        gameboard: Union[
-            List[List[List[int]]], None
-        ],  # TODO: Class Environment but circular import
-    ) -> MoveDataclass:
+    def predict_move(self, gameboard: List[List[List[int]]]) -> MoveDataclass:
         pass
 
 
 class Node:
-    def __init__(self, parent, digit, gameboard, building_action: MoveDataclass):
-        self.parent: Node = parent
+    def __init__(self, parent, digit, gameboard, building_action: Optional[MoveDataclass]):
+        self.parent: Optional["Node"] = parent
         self.digit = digit
         self.gameboard = gameboard
-        self.building_action: MoveDataclass = building_action
+        self.building_action = building_action
 
         self.n: int = 0
         self.w: float = 0
@@ -43,11 +33,11 @@ class Node:
         self.terminal = False
         self.reward = None
 
-        self.untried_actions = find_possible_actions(gameboard)
-        self.children: List[Node] = []
+        self.untried_actions = _find_possible_actions(gameboard)
+        self.children: List["Node"] = []
 
     def recommended_action(self):
-        child = max(self.children, key=lambda child: child.n)
+        child = max(self.children, key=lambda c: c.n)
         return child.building_action
 
     def max_ucb1(self, c: float):
@@ -61,65 +51,47 @@ class Node:
 class MCTSAgent(AgentInterface):
     name = "mcts"
 
-    def __init__(self, strength, verbose: bool = False):
+    def __init__(self, strength: float):
         min_iterations = 200
         max_iterations = 2000
         self.iterations = int(
             (max_iterations - min_iterations) * strength + min_iterations
         )
-        self.verbose = verbose
-
-        print("MCTS AGENT INITIALIZED")
-        print(f"ITERATIONS: {self.iterations}")
-        print(f"strength: {strength}")
-
         self.c = math.sqrt(2)
-
-        self.protago_digit, self.antago_digit = None, None
         self.win_checker = WinChecker()
-        self.mcts_rewards = {
-            "win": 1,
-            "draw": 0,
-            "valid_move": 0,
-        }
+        self.mcts_rewards = {"win": 1, "draw": 0, "valid_move": 0}
 
-    def predict_move(self, gameboard):
-        if self.protago_digit is None:
-            self.protago_digit, self.antago_digit = get_actor_digits(gameboard)
+    def predict_move(self, gameboard: List[List[List[int]]]) -> MoveDataclass:
+        protago_digit, antago_digit = _get_actor_digits(gameboard)
+        self._protago_digit = protago_digit
+        self._antago_digit = antago_digit
 
         root = Node(
             parent=None,
-            digit=self.antago_digit,
+            digit=antago_digit,
             gameboard=gameboard,
             building_action=None,
         )
 
-        if self.verbose:
-            from tqdm import tqdm
-        else:
-
-            def tqdm(iterable, *args, **kwargs):
-                return iterable
-
-        for _ in tqdm(range(self.iterations), desc="Looking for best move"):
-            reward, done, node = self.select(root)
+        for _ in range(self.iterations):
+            reward, done, node = self._select(root)
             if not done:
-                reward = self.simulate(node)
-            self.backpropagate(node, reward)
+                reward = self._simulate(node)
+            self._backpropagate(node, reward)
 
         return root.recommended_action()
 
-    def select(self, node: Node) -> Node:
+    def _select(self, node: Node):
         while not node.untried_actions and not node.terminal:
             node = node.max_ucb1(self.c)
 
         if node.untried_actions and not node.terminal:
-            reward, done, child = self.expand(node)
+            reward, done, child = self._expand(node)
             return reward, done, child
 
         return node.reward, node.terminal, node
 
-    def expand(self, parent: Node) -> Node:
+    def _expand(self, parent: Node):
         action = parent.untried_actions.pop()
         reward, done, gameboard, digit = self._simulate_step(
             parent.digit, parent.gameboard, action
@@ -137,7 +109,6 @@ class MCTSAgent(AgentInterface):
             child.reward = reward
 
         parent.children.append(child)
-
         return reward, done, child
 
     def _simulate_step(self, parent_digit, parent_gameboard, action: MoveDataclass):
@@ -149,7 +120,7 @@ class MCTSAgent(AgentInterface):
 
         if self.win_checker.check_win(gameboard, digit):
             reward = self.mcts_rewards["win"]
-            if digit == self.antago_digit:
+            if digit == self._antago_digit:
                 reward *= -1
             return reward, True, gameboard, digit
 
@@ -160,21 +131,21 @@ class MCTSAgent(AgentInterface):
 
         return self.mcts_rewards["valid_move"], False, gameboard, digit
 
-    def simulate(self, node: Node) -> float:
+    def _simulate(self, node: Node) -> float:
         gameboard = node.gameboard
         digit = node.digit
 
         done = False
         while not done:
-            action = random.choice(find_possible_actions(gameboard))
+            action = random.choice(_find_possible_actions(gameboard))
             reward, done, gameboard, digit = self._simulate_step(
                 digit, gameboard, action
             )
 
         return reward
 
-    def backpropagate(self, node: Node, reward: float) -> None:
-        if node.digit == self.antago_digit:
+    def _backpropagate(self, node: Node, reward: float) -> None:
+        if node.digit == self._antago_digit:
             reward *= -1
 
         while node is not None:
@@ -183,22 +154,36 @@ class MCTSAgent(AgentInterface):
             node = node.parent
             reward *= -1
 
+
 class Agency:
     def __init__(self):
-        self.agent_dict = {
-            "mcts": MCTSAgent,                   
-        }
+        self.agent_dict = {"mcts": MCTSAgent}
 
-    def select(
-        self,
-        actor_ids: str,
-        actor_scores: int,
-    ):
+    def select(self, actor_ids: List[str], actor_scores: List[float]):
         agents = []
         for actor_id, actor_score in zip(actor_ids, actor_scores):
-            agent = self.agent_dict.get(actor_id)
-            if agent:
-                agent = agent(actor_score)
-            agents.append(agent)
-
+            agent_class = self.agent_dict.get(actor_id)
+            if agent_class:
+                agents.append(agent_class(actor_score))
+            else:
+                agents.append(None)
         return agents
+
+
+def _find_possible_actions(gameboard: List[List[List[int]]]) -> List[MoveDataclass]:
+    possible_moves = []
+    for row in range(4):
+        for col in range(4):
+            for height in range(4):
+                if gameboard[row][col][height] == 0:
+                    possible_moves.append(MoveDataclass(x=row, y=col, z=height))
+                    break
+    return possible_moves
+
+
+def _get_actor_digits(gameboard):
+    flat = [digit for row in gameboard for column in row for digit in column]
+    delta = flat.count(1) - flat.count(-1)
+    player_digit = 1 if delta == 0 else -1
+    opponent_digit = -1 * player_digit
+    return player_digit, opponent_digit

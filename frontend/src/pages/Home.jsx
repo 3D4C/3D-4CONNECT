@@ -1,13 +1,8 @@
-import { React, useState } from "react";
+import { React } from "react";
 import { useNavigate } from "react-router-dom";
-
-import infoIcon from "../ressources/icons/info_icon.png";
-
 
 function Home() {
   let navigate = useNavigate();
-
-  const [showInfo, setShowInfo] = useState(false);
 
   return (
     <div className="expander d-flex justify-content-center align-items-center">
@@ -42,36 +37,7 @@ function Home() {
               Singleplayer
             </button>
           </div>
-          {/* <div className="col-md-6 text-center">
-            <button
-              className="btn theme-background mb-3"
-              onClick={() => {
-                props.firebase.userData ? navigate("/multiplayer") : setShowInfo(true);
-              }}
-            >
-              Multiplayer
-            </button>
-          </div> */}
         </div>
-        {showInfo && (
-          <div className="info-box d-flex align-items-center">
-            <div className="col-2 d-flex justify-content-start">
-              <img className="info-icon" src={infoIcon} alt="info icon" />
-            </div>
-            <div className="col-8 text-center">
-              <div>You need to be logged in, in order to play online</div>
-            </div>
-            <div className="col-2 d-flex justify-content-end">
-              <button
-                type="button"
-                className="btn-close"
-                onClick={() => {
-                  setShowInfo(false);
-                }}
-              ></button>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

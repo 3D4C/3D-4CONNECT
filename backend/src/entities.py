@@ -12,48 +12,41 @@ class CheckMoveDataclass:
 @dataclass
 class CheckRunningDataclass:
     running: bool
-    winner: int
+    winner: Optional[int]
 
 
 @dataclass
 class MoveDataclass:
-    x: int  # row
-    y: int  # column
-    z: Optional[int] = field(
-        default=None
-    )  # height, optional because it is infered from the gameboard at a later stage
+    x: int
+    y: int
+    z: Optional[int] = field(default=None)
 
 
 class SetupDataModel(BaseModel):
-    gamemode: str  # singleplayer, multiplayer
-    actorIds: List[str]  # First entry is local player, second is opponent
+    gamemode: str
+    actorIds: List[str]
     actorNames: List[str]
-    actorScores: List[float]  # if computer is playing, the score is its strength
+    actorScores: List[float]
     sessionId: str
 
 
 class GameEventModel(BaseModel):
     actorId: str
-    coordinates: Optional[
-        List[int]
-    ]  # Optional is used whenever the field is needs to be None at some point
+    coordinates: Optional[List[int]]
     sessionId: str
 
 
 class GameResponseModel(BaseModel):
     turn: int
     gameRunning: bool
-    gameAborted: (
-        bool  # TODO: Currently not in use. Needs to be implemented for Multiplayer
-    )
     winner: Optional[int]
-    lastMove: Optional[
-        List[int]
-    ]  # 3 ints for x, y and z. Needs to be passed to get computer move.
-    error: Optional[str]  # invalid move, wrong actor
+    lastMove: Optional[List[int]]
+    error: Optional[str]
 
 
 class GameDataModel(SetupDataModel, GameResponseModel):
-    # Has all the attributes of SetupDataModel and GameResponseModel
     gameboard: List[List[List[int]]]
-    moves: List[Any]  # List of moves, each move is a list of 3 ints for x, y and z
+    moves: List[Any]
+
+    class Config:
+        arbitrary_types_allowed = True
