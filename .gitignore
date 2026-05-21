@@ -1,5 +1,3 @@
 
-# Large gif assets — serve locally or via CDN
+# GIF assets are too large for git (100MB+ each) — use video equivalents instead
 frontend/public/assets/*.gif
-frontend/public/assets/*.mp4
-frontend/public/assets/*.webm
