@@ -24,11 +24,14 @@ export default function Home() {
 
   return (
     <div className="landing-page" onClick={goPlay}>
-      {/* Full-bleed background gif */}
-      <img
+      {/* Full-bleed background video */}
+      <video
         className="landing-bg"
-        src={`${process.env.PUBLIC_URL}/assets/area.gif`}
-        alt=""
+        src={`${process.env.PUBLIC_URL}/assets/area.mp4`}
+        autoPlay
+        loop
+        muted
+        playsInline
       />
 
       {/* Vignette */}
