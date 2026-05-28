@@ -1,8 +1,14 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import logo from "../ressources/logos/preliminary_logo_white.png";
 
 const GITHUB_URL = "https://github.com/3D4C/3D-4CONNECT";
+
+const PREFETCH_ASSETS = [
+  "/assets/refined_gameboard.glb",
+  "/assets/ball.glb",
+  "/assets/roof_garden_skybox.env",
+];
 
 const CREATORS = ["Eric", "David", "Lasse", "Benedikt"];
 
@@ -16,6 +22,15 @@ export default function Home() {
   const navigate = useNavigate();
   const [hoveringPlay, setHoveringPlay] = useState(false);
   const [strength, setStrength] = useState(10); // default easy
+
+  useEffect(() => {
+    PREFETCH_ASSETS.forEach((href) => {
+      const link = document.createElement("link");
+      link.rel = "prefetch";
+      link.href = href;
+      document.head.appendChild(link);
+    });
+  }, []);
 
   const goPlay = () =>
     navigate("/singleplayerGame", {
